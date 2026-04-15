@@ -1,0 +1,648 @@
+/* ================================================================
+   JD's DarkTrace — style.css
+   Dark SOC theme using CSS Grid for the dashboard layout.
+   Colours are defined as CSS variables at the top so you can
+   easily reskin the whole dashboard by changing just these values.
+================================================================ */
+
+/* ── 1. CSS VARIABLES (Design Tokens) ──────────────────────────
+   Change these to retheme the entire dashboard instantly.        */
+:root {
+  --bg-base:       #060a0f;   /* Deepest background */
+  --bg-panel:      #0c1219;   /* Panel background */
+  --bg-panel-alt:  #0f1820;   /* Slightly lighter panel variant */
+  --border:        #1a2d3d;   /* Panel borders */
+  --border-glow:   #00ff9922; /* Glowing border on focus */
+
+  --green:         #00ff99;   /* Primary accent — "online" / "low" */
+  --green-dim:     #00cc77;
+  --red:           #ff2d55;   /* Critical / danger */
+  --orange:        #ff6b35;   /* High severity */
+  --yellow:        #ffd60a;   /* Medium / warning */
+  --blue:          #00b4ff;   /* Info / counters */
+  --purple:        #bf5af2;   /* Secondary accent */
+
+  --text-primary:  #e0f0ff;   /* Main readable text */
+  --text-muted:    #4a6b82;   /* De-emphasised text */
+  --text-bright:   #ffffff;
+
+  --font-mono:     'Share Tech Mono', monospace;   /* For data / code */
+  --font-ui:       'Rajdhani', sans-serif;          /* For labels / headings */
+
+  --panel-radius:  8px;
+  --transition:    0.3s ease;
+}
+
+/* ── 2. RESET & BASE ──────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+  /* Subtle scan-line texture overlay for CRT effect */
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 255, 153, 0.012) 2px,
+    rgba(0, 255, 153, 0.012) 4px
+  );
+}
+
+/* Custom scrollbar styling */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-base); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--green-dim); }
+
+/* ── 3. HEADER ───────────────────────────────────────────────── */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 24px;
+  background: linear-gradient(90deg, #060e14, #0a1a25, #060e14);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 20px rgba(0, 255, 153, 0.06);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Animated radar/pulse icon in the header */
+.radar-icon {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.radar-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid var(--green);
+  opacity: 0;
+  animation: radarPulse 2.4s ease-out infinite;
+}
+
+.ring1 { width: 100%; height: 100%; }
+.ring2 { width: 66%; height: 66%; animation-delay: 0.8s; }
+
+.radar-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+  z-index: 1;
+}
+
+@keyframes radarPulse {
+  0%   { transform: scale(0.4); opacity: 0.8; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+
+.header h1 {
+  font-family: var(--font-ui);
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-bright);
+  line-height: 1;
+}
+
+.header h1 .accent {
+  color: var(--green);
+  text-shadow: 0 0 16px rgba(0, 255, 153, 0.5);
+}
+
+.subtitle {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+/* Live clock block */
+.clock-block {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+.live-time {
+  font-size: 1.6rem;
+  color: var(--green);
+  letter-spacing: 3px;
+  text-shadow: 0 0 12px rgba(0, 255, 153, 0.4);
+  line-height: 1;
+}
+
+.live-date {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  letter-spacing: 1.5px;
+  margin-top: 2px;
+}
+
+/* "SYSTEM ONLINE" badge */
+.status-badge {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 5px 12px;
+  border-radius: 3px;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+}
+
+.online-badge {
+  color: var(--green);
+  border: 1px solid var(--green);
+  background: rgba(0, 255, 153, 0.07);
+  animation: blinkBadge 2s infinite;
+}
+
+@keyframes blinkBadge {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.5; }
+}
+
+/* ── 4. MAIN GRID LAYOUT ─────────────────────────────────────── */
+/*
+  The dashboard uses CSS Grid with named template areas so you can
+  see at a glance how panels are arranged.
+
+  Layout (on wide screens):
+  ┌──────────────┬──────────────┬──────────────┐
+  │   counters   │    feed      │    feed      │
+  ├──────────────┼──────────────┼──────────────┤
+  │   network    │   network    │  attacks     │
+  ├──────────────┼──────────────┼──────────────┤
+  │     ips      │   status     │   status     │
+  ├──────────────┴──────────────┴──────────────┤
+  │                   map                      │
+  └────────────────────────────────────────────┘
+*/
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: auto;
+  grid-template-areas:
+    "counters feed    feed"
+    "network  network attacks"
+    "ips      status  status"
+    "map      map     map";
+  gap: 16px;
+  padding: 20px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* Assign each panel to its grid area */
+.panel-counters { grid-area: counters; }
+.panel-feed     { grid-area: feed; }
+.panel-network  { grid-area: network; }
+.panel-attacks  { grid-area: attacks; }
+.panel-ips      { grid-area: ips; }
+.panel-status   { grid-area: status; }
+.panel-map      { grid-area: map; }
+
+/* ── 5. PANEL BASE STYLES ────────────────────────────────────── */
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--panel-radius);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  /* Subtle glow on every panel */
+  box-shadow: 0 0 0 1px rgba(0,255,153,0.03), 0 4px 24px rgba(0,0,0,0.4);
+  transition: border-color var(--transition);
+}
+
+.panel:hover {
+  border-color: rgba(0, 255, 153, 0.2);
+}
+
+/* Panel header row — icon + title + badge */
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+  flex-shrink: 0;
+}
+
+.panel-icon {
+  font-size: 1rem;
+  opacity: 0.8;
+}
+
+.panel-header h2 {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  flex: 1;
+}
+
+/* "LIVE" badge — green pulsing dot label */
+.live-badge {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--green);
+  border: 1px solid var(--green);
+  padding: 2px 7px;
+  border-radius: 2px;
+  letter-spacing: 1.5px;
+  background: rgba(0, 255, 153, 0.08);
+  animation: blinkBadge 2s infinite;
+}
+
+/* "SIMULATED" / "API" badge for IP table */
+.data-source-badge {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--blue);
+  border: 1px solid var(--blue);
+  padding: 2px 7px;
+  border-radius: 2px;
+  letter-spacing: 1.5px;
+  background: rgba(0, 180, 255, 0.08);
+}
+
+/* ── 6. PANEL 1: COUNTERS ────────────────────────────────────── */
+.counters-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.counter-card {
+  background: var(--bg-panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 12px;
+  text-align: center;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.counter-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+}
+
+/* Colour variants for counter cards */
+.counter-card.danger  { border-top: 2px solid var(--red); }
+.counter-card.success { border-top: 2px solid var(--green); }
+.counter-card.warning { border-top: 2px solid var(--yellow); }
+.counter-card.info    { border-top: 2px solid var(--blue); }
+
+.counter-value {
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1;
+  margin-bottom: 5px;
+}
+
+.counter-card.danger  .counter-value { color: var(--red);    text-shadow: 0 0 12px rgba(255,45,85,0.4); }
+.counter-card.success .counter-value { color: var(--green);  text-shadow: 0 0 12px rgba(0,255,153,0.4); }
+.counter-card.warning .counter-value { color: var(--yellow); text-shadow: 0 0 12px rgba(255,214,10,0.4); }
+.counter-card.info    .counter-value { color: var(--blue);   text-shadow: 0 0 12px rgba(0,180,255,0.4); }
+
+.counter-label {
+  font-size: 0.65rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.pct {
+  font-size: 1.2rem;
+  opacity: 0.7;
+}
+
+/* "count-up" flash animation when value changes */
+@keyframes countFlash {
+  0%   { opacity: 0.4; transform: scale(0.9); }
+  50%  { opacity: 1;   transform: scale(1.08); }
+  100% { opacity: 1;   transform: scale(1); }
+}
+
+.counter-flash {
+  animation: countFlash 0.4s ease;
+}
+
+/* ── 7. PANEL 2: LIVE THREAT FEED ────────────────────────────── */
+.panel-feed {
+  max-height: 320px;
+}
+
+/* Scrollable list container */
+.threat-feed-list {
+  list-style: none;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  /* Fade out top of list so new items appear to scroll in */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 12%);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 12%);
+}
+
+/* Each feed item row */
+.feed-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--bg-panel-alt);
+  border-radius: 4px;
+  border-left: 3px solid transparent;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  animation: feedSlideIn 0.4s ease;
+  flex-shrink: 0;
+}
+
+@keyframes feedSlideIn {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Severity colour coding for the left border */
+.feed-item.sev-low      { border-left-color: var(--green); }
+.feed-item.sev-medium   { border-left-color: var(--yellow); }
+.feed-item.sev-high     { border-left-color: var(--orange); }
+.feed-item.sev-critical { border-left-color: var(--red); }
+
+.feed-time {
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.feed-event {
+  color: var(--text-primary);
+  flex: 1;
+}
+
+.feed-ip {
+  color: var(--blue);
+  flex-shrink: 0;
+}
+
+/* Severity badge pill */
+.sev-badge {
+  font-size: 0.58rem;
+  padding: 1px 6px;
+  border-radius: 2px;
+  letter-spacing: 1px;
+  font-weight: 700;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+
+.sev-badge.sev-low      { background: rgba(0,255,153,0.15);   color: var(--green);  }
+.sev-badge.sev-medium   { background: rgba(255,214,10,0.15);  color: var(--yellow); }
+.sev-badge.sev-high     { background: rgba(255,107,53,0.15);  color: var(--orange); }
+.sev-badge.sev-critical { background: rgba(255,45,85,0.2);    color: var(--red);    }
+
+/* ── 8. CHARTS ───────────────────────────────────────────────── */
+.chart-container {
+  flex: 1;
+  min-height: 200px;
+  position: relative;
+}
+
+.chart-container-donut {
+  min-height: 220px;
+}
+
+/* ── 9. IP TABLE ─────────────────────────────────────────────── */
+.ip-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  font-family: var(--font-mono);
+}
+
+.ip-table th {
+  text-align: left;
+  color: var(--text-muted);
+  font-size: 0.62rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ip-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid rgba(26,45,61,0.5);
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+
+.ip-table tr:hover td {
+  background: rgba(0, 255, 153, 0.03);
+}
+
+/* Threat level pill inside IP table */
+.threat-pill {
+  font-size: 0.62rem;
+  padding: 2px 8px;
+  border-radius: 2px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+.pill-critical { background: rgba(255,45,85,0.2);   color: var(--red);    }
+.pill-high     { background: rgba(255,107,53,0.2);  color: var(--orange); }
+.pill-medium   { background: rgba(255,214,10,0.15); color: var(--yellow); }
+.pill-low      { background: rgba(0,255,153,0.15);  color: var(--green);  }
+
+/* Rank number circles */
+.rank-num {
+  display: inline-flex;
+  width: 22px; height: 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--border);
+  color: var(--text-muted);
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+
+/* ── 10. SYSTEM STATUS PANEL ─────────────────────────────────── */
+.status-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--bg-panel-alt);
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  transition: border-color var(--transition);
+}
+
+.status-row:hover {
+  border-color: rgba(0, 255, 153, 0.15);
+}
+
+/* Pulsing indicator dot */
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot-online  { background: var(--green);  box-shadow: 0 0 8px var(--green);  animation: dotPulse 2s infinite; }
+.dot-warning { background: var(--yellow); box-shadow: 0 0 8px var(--yellow); animation: dotPulse 1.2s infinite; }
+.dot-offline { background: var(--red);    box-shadow: 0 0 8px var(--red);    }
+
+@keyframes dotPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.5; transform: scale(0.8); }
+}
+
+.status-name {
+  flex: 1;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--text-primary);
+}
+
+.status-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 1px;
+}
+
+.label-online  { color: var(--green); }
+.label-warning { color: var(--yellow); }
+.label-offline { color: var(--red); }
+
+.status-meta {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--text-muted);
+}
+
+/* ── 11. THREAT MAP ──────────────────────────────────────────── */
+#threat-map {
+  height: 380px;
+  border-radius: 5px;
+  overflow: hidden;
+  /* Override Leaflet's default bright tiles with a dark-tinted filter */
+  filter: brightness(0.7) saturate(0.5) hue-rotate(180deg);
+}
+
+/* Pulsing marker ring for Leaflet attack markers */
+@keyframes markerPulse {
+  0%   { transform: scale(0.5); opacity: 1; }
+  100% { transform: scale(3);   opacity: 0; }
+}
+
+.leaflet-attack-marker {
+  width: 12px !important;
+  height: 12px !important;
+  border-radius: 50%;
+  background: var(--red);
+  border: 2px solid rgba(255,45,85,0.5);
+  box-shadow: 0 0 8px var(--red);
+  position: relative;
+}
+
+.leaflet-attack-marker::after {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%; height: 100%;
+  border-radius: 50%;
+  border: 2px solid var(--red);
+  animation: markerPulse 1.8s ease-out infinite;
+}
+
+/* ── 12. FOOTER ──────────────────────────────────────────────── */
+.footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 24px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  background: #060a0f;
+}
+
+/* ── 13. RESPONSIVE LAYOUT ───────────────────────────────────── */
+@media (max-width: 1100px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "counters feed"
+      "network  network"
+      "attacks  attacks"
+      "ips      status"
+      "map      map";
+  }
+}
+
+@media (max-width: 700px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "counters"
+      "feed"
+      "network"
+      "attacks"
+      "ips"
+      "status"
+      "map";
+    padding: 12px;
+  }
+
+  .header { flex-direction: column; gap: 10px; text-align: center; }
+  .header-right { flex-direction: column; gap: 8px; }
+  .clock-block { text-align: center; }
+}

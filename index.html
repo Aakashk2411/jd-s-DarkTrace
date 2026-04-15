@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JD's DarkTrace — SOC Dashboard</title>
+
+  <!-- ============================================================
+       EXTERNAL LIBRARIES (loaded from CDN — no install needed)
+       Chart.js   : line chart and doughnut chart
+       Three.js   : 3D globe (replaces Leaflet in v2)
+       Fonts      : Share Tech Mono + Rajdhani
+  ============================================================ -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" />
+
+  <!-- Splash screen styles (loaded first so splash is ready immediately) -->
+  <link rel="stylesheet" href="css/splash.css" />
+  <!-- Main dashboard styles -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ===================== SPLASH SCREEN =====================
+       Built and injected by js/splash.js — no static HTML here.
+       The splash covers the full page on first load.
+       After the switch interaction it fades out and the
+       dashboard below becomes visible.
+  ============================================================ -->
+
+  <!-- ===================== HEADER ===================== -->
+  <header class="header">
+    <div class="header-left">
+      <div class="radar-icon">
+        <div class="radar-ring ring1"></div>
+        <div class="radar-ring ring2"></div>
+        <div class="radar-dot"></div>
+      </div>
+      <div class="header-title">
+        <h1>JD's <span class="accent">DarkTrace</span></h1>
+        <p class="subtitle">Security Operations Centre &mdash; Live Monitoring</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="clock-block">
+        <div id="live-time" class="live-time">--:--:--</div>
+        <div id="live-date" class="live-date">--- -- ----</div>
+      </div>
+      <div class="status-badge online-badge">● SYSTEM ONLINE</div>
+    </div>
+  </header>
+
+  <!-- ===================== MAIN GRID ===================== -->
+  <main class="dashboard-grid">
+
+    <!-- ── PANEL 1: Threat Overview Counters ── -->
+    <section class="panel panel-counters" id="panel-counters">
+      <div class="panel-header">
+        <span class="panel-icon">⚡</span>
+        <h2>Threat Overview</h2>
+        <span class="live-badge">LIVE</span>
+      </div>
+      <div class="counters-grid">
+        <div class="counter-card danger">
+          <div class="counter-value" id="cnt-threats">0</div>
+          <div class="counter-label">Active Threats</div>
+        </div>
+        <div class="counter-card success">
+          <div class="counter-value" id="cnt-blocked">0</div>
+          <div class="counter-label">Blocked Attacks</div>
+        </div>
+        <div class="counter-card warning">
+          <div class="counter-value" id="cnt-alerts">0</div>
+          <div class="counter-label">Alerts Today</div>
+        </div>
+        <div class="counter-card info">
+          <div class="counter-value" id="cnt-health">0<span class="pct">%</span></div>
+          <div class="counter-label">System Health</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PANEL 2: Live Threat Feed ── -->
+    <section class="panel panel-feed" id="panel-feed">
+      <div class="panel-header">
+        <span class="panel-icon">📡</span>
+        <h2>Live Threat Feed</h2>
+        <span class="live-badge">LIVE</span>
+      </div>
+      <ul class="threat-feed-list" id="threat-feed-list"></ul>
+    </section>
+
+    <!-- ── PANEL 3: Network Traffic Chart ── -->
+    <section class="panel panel-network" id="panel-network">
+      <div class="panel-header">
+        <span class="panel-icon">📶</span>
+        <h2>Network Traffic</h2>
+        <span class="live-badge">LIVE</span>
+      </div>
+      <div class="chart-container">
+        <canvas id="networkChart"></canvas>
+      </div>
+    </section>
+
+    <!-- ── PANEL 4: Attack Distribution Chart ── -->
+    <section class="panel panel-attacks" id="panel-attacks">
+      <div class="panel-header">
+        <span class="panel-icon">🎯</span>
+        <h2>Attack Distribution</h2>
+        <span class="live-badge">LIVE</span>
+      </div>
+      <div class="chart-container chart-container-donut">
+        <canvas id="attackChart"></canvas>
+      </div>
+    </section>
+
+    <!-- ── PANEL 5: Top Attacking IPs (Country column removed in v2) ── -->
+    <section class="panel panel-ips" id="panel-ips">
+      <div class="panel-header">
+        <span class="panel-icon">🌐</span>
+        <h2>Top Attacking IPs</h2>
+        <span class="data-source-badge" id="ip-data-source">SIMULATED</span>
+      </div>
+      <table class="ip-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>IP Address</th>
+            <!-- Country column removed — origins now shown on 3D globe -->
+            <th>Attacks</th>
+            <th>Threat</th>
+          </tr>
+        </thead>
+        <tbody id="ip-table-body"></tbody>
+      </table>
+    </section>
+
+    <!-- ── PANEL 6: System Status ── -->
+    <section class="panel panel-status" id="panel-status">
+      <div class="panel-header">
+        <span class="panel-icon">🛡️</span>
+        <h2>System Status</h2>
+        <span class="live-badge">LIVE</span>
+      </div>
+      <div class="status-list" id="status-list"></div>
+    </section>
+
+    <!-- ── PANEL 7: 3D Threat Globe (replaces flat Leaflet map) ── -->
+    <section class="panel panel-map" id="panel-map">
+      <div class="panel-header">
+        <span class="panel-icon">🌍</span>
+        <h2>Global Threat Globe</h2>
+        <span class="live-badge">LIVE</span>
+        <span class="globe-hint">Drag to rotate</span>
+      </div>
+      <!-- Three.js canvas is injected here by globe.js -->
+      <div id="threat-map"></div>
+    </section>
+
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="footer">
+    <span>JD's DarkTrace &copy; 2025 &mdash; For educational purposes only</span>
+    <span id="event-counter">Events logged: <strong>0</strong></span>
+  </footer>
+
+  <!-- ===================== SCRIPTS =====================
+       Load order:
+       1. splash.js  — runs immediately, shows intro before dashboard
+       2. Three.js   — needed by globe.js
+       3. Chart.js   — needed by charts.js
+       4. Module files
+       5. dashboard.js last — orchestrates everything
+  ============================================================ -->
+
+  <!-- Splash screen (runs before everything else is visible) -->
+  <script src="js/splash.js"></script>
+
+  <!-- Three.js for the 3D globe -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
+
+  <!-- Chart.js for the line/doughnut charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+
+  <!-- Dashboard modules -->
+  <script src="js/charts.js"></script>
+  <script src="js/threatfeed.js"></script>
+  <script src="js/iptable.js"></script>
+  <script src="js/systemstatus.js"></script>
+  <script src="js/globe.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

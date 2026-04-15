@@ -1,0 +1,436 @@
+/* ================================================================
+   splash.css — Welcome Splash Screen Styles
+   ----------------------------------------------------------------
+   All styles for the intro splash screen are isolated here so
+   they don't pollute the main dashboard stylesheet.
+   Loaded in index.html before style.css.
+================================================================ */
+
+/* ── Overlay ─────────────────────────────────────────────────── */
+#splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;          /* Must sit above everything */
+  background: #020508;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  /* Will receive .splash-exit class to fade away */
+}
+
+/* Full-screen flash when bulb turns ON */
+#splash-screen.splash-flash::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 255, 153, 0.12);
+  animation: splashFlash 0.2s ease forwards;
+  pointer-events: none;
+}
+
+@keyframes splashFlash {
+  0%   { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Exit: fade the whole overlay to black */
+#splash-screen.splash-exit {
+  animation: splashFadeOut 0.8s ease forwards;
+  pointer-events: none;
+}
+
+@keyframes splashFadeOut {
+  0%   { opacity: 1; }
+  40%  { opacity: 1; background: #020508; }
+  100% { opacity: 0; }
+}
+
+/* ── Animated grid background ────────────────────────────────── */
+.splash-bg-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,255,153,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,153,0.04) 1px, transparent 1px);
+  background-size: 50px 50px;
+  animation: gridDrift 20s linear infinite;
+}
+
+@keyframes gridDrift {
+  from { background-position: 0 0; }
+  to   { background-position: 50px 50px; }
+}
+
+/* CRT scanline overlay */
+.splash-scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 3px,
+    rgba(0,0,0,0.15) 3px,
+    rgba(0,0,0,0.15) 4px
+  );
+  pointer-events: none;
+}
+
+/* ── Floating sparks / particles ─────────────────────────────── */
+.splash-particles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+
+.spark {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--spark-color, #00ff99);
+  left: var(--x, 50vw);
+  top: var(--y, 50vh);
+  opacity: 0;
+  animation: sparkFloat var(--d, 4s) ease-in-out infinite;
+  animation-delay: calc(var(--d, 4s) * -0.5);
+  transform: scale(var(--s, 0.5));
+}
+
+/* Every 3rd spark is red to vary colours */
+.spark:nth-child(3n)   { --spark-color: #ff2d55; }
+.spark:nth-child(5n)   { --spark-color: #00b4ff; }
+.spark:nth-child(7n)   { --spark-color: #ffd60a; }
+
+@keyframes sparkFloat {
+  0%   { opacity: 0;   transform: translateY(0)    scale(var(--s)); }
+  20%  { opacity: 0.8; }
+  80%  { opacity: 0.3; }
+  100% { opacity: 0;   transform: translateY(-80px) scale(var(--s)); }
+}
+
+/* ── Central card ─────────────────────────────────────────────── */
+.splash-card {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 48px 60px;
+  border: 1px solid rgba(0,255,153,0.15);
+  border-radius: 12px;
+  background: rgba(6, 14, 20, 0.92);
+  box-shadow:
+    0 0 60px rgba(0,255,153,0.08),
+    0 0 120px rgba(0,0,0,0.8),
+    inset 0 1px 0 rgba(0,255,153,0.1);
+  max-width: 520px;
+  width: 90vw;
+  backdrop-filter: blur(8px);
+  animation: cardAppear 0.8s cubic-bezier(0.16,1,0.3,1) both;
+}
+
+@keyframes cardAppear {
+  from { opacity: 0; transform: translateY(30px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0)    scale(1); }
+}
+
+/* Card exit animation */
+.splash-card.card-exit {
+  animation: cardExit 0.4s ease forwards;
+}
+
+@keyframes cardExit {
+  to { opacity: 0; transform: scale(1.04); }
+}
+
+/* ── Radar brand mark ─────────────────────────────────────────── */
+.splash-brand { position: relative; margin-bottom: 4px; }
+
+.splash-radar {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.splash-radar-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(0,255,153,0.5);
+  opacity: 0;
+  animation: splashRadar 3s ease-out infinite;
+}
+.splash-radar-ring.r1 { width: 56px; height: 56px; }
+.splash-radar-ring.r2 { width: 38px; height: 38px; animation-delay: 1s; }
+.splash-radar-ring.r3 { width: 20px; height: 20px; animation-delay: 2s; }
+
+@keyframes splashRadar {
+  0%   { transform: scale(0.3); opacity: 0.9; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+.splash-radar-core {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: #00ff99;
+  box-shadow: 0 0 16px #00ff99, 0 0 32px rgba(0,255,153,0.4);
+  position: relative; z-index: 1;
+}
+
+/* ── Typography ───────────────────────────────────────────────── */
+.splash-title {
+  text-align: center;
+  font-family: 'Rajdhani', sans-serif;
+  line-height: 1.1;
+}
+
+.splash-title-welcome {
+  display: block;
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: rgba(0,255,153,0.6);
+  margin-bottom: 6px;
+}
+
+.splash-title-name {
+  display: block;
+  font-size: 2.6rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #e0f0ff;
+  text-shadow: 0 0 30px rgba(0,255,153,0.2);
+}
+
+.splash-title-name em {
+  font-style: normal;
+  color: #00ff99;
+  text-shadow: 0 0 20px rgba(0,255,153,0.6);
+}
+
+.splash-subtitle {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 2px;
+  color: #4a6b82;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.splash-footer-text {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 2px;
+  color: rgba(0,255,153,0.3);
+  text-transform: uppercase;
+  animation: blinkText 1.4s infinite;
+}
+
+@keyframes blinkText {
+  0%, 100% { opacity: 0.3; }
+  50%       { opacity: 0.8; }
+}
+
+/* ── Switch Assembly ─────────────────────────────────────────── */
+.switch-assembly {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 24px;
+  border: 1px solid rgba(0,255,153,0.08);
+  border-radius: 10px;
+  background: rgba(0,0,0,0.3);
+  width: 100%;
+}
+
+/* ── Bulb ─────────────────────────────────────────────────────── */
+.bulb-container {
+  position: relative;
+  width: 90px;
+  display: flex;
+  justify-content: center;
+}
+
+.bulb-svg {
+  width: 80px;
+  height: 120px;
+  filter: drop-shadow(0 0 2px rgba(0,255,153,0.1));
+  transition: filter 0.3s;
+}
+
+/* Bulb SVG element colours — OFF state */
+.bulb-halo      { fill: none; opacity: 0; transition: opacity 0.3s; }
+.bulb-glass     { fill: #1a2530; stroke: #2a4058; stroke-width: 1.5; transition: fill 0.3s, stroke 0.3s; }
+.bulb-filament  { stroke: #2a4058; stroke-width: 2; stroke-linecap: round; transition: stroke 0.3s; }
+.bulb-filament-coil { fill: none; stroke: #2a4058; stroke-width: 2; stroke-linecap: round; transition: stroke 0.3s; }
+.bulb-base      { fill: #1a2530; transition: fill 0.3s; }
+.bulb-cap       { fill: #131c25; transition: fill 0.3s; }
+.bulb-glow-fill { fill: transparent; opacity: 0; transition: fill 0.3s, opacity 0.3s; }
+
+/* Outer radial glow element */
+.bulb-outer-glow {
+  position: absolute;
+  top: -20px; left: -20px; right: -20px; bottom: -10px;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.5s;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 40%,
+    rgba(0,255,153,0.35) 0%,
+    rgba(0,255,153,0.1) 40%,
+    transparent 70%
+  );
+}
+
+/* ── Bulb ON state ──────────────────────────────────────────── */
+.bulb-svg.bulb-on .bulb-glass {
+  fill: rgba(200, 255, 220, 0.15);
+  stroke: rgba(0,255,153,0.6);
+}
+.bulb-svg.bulb-on .bulb-halo {
+  fill: rgba(0,255,153,0.08);
+  opacity: 1;
+}
+.bulb-svg.bulb-on .bulb-filament,
+.bulb-svg.bulb-on .bulb-filament-coil {
+  stroke: #ffec8b;
+  filter: drop-shadow(0 0 3px #ffec8b);
+}
+.bulb-svg.bulb-on .bulb-base { fill: #1e3040; }
+.bulb-svg.bulb-on .bulb-glow-fill {
+  fill: rgba(200,255,220,0.12);
+  opacity: 1;
+}
+.bulb-svg.bulb-on {
+  filter:
+    drop-shadow(0 0 8px rgba(0,255,153,0.6))
+    drop-shadow(0 0 20px rgba(0,255,153,0.3));
+}
+.bulb-outer-glow.glow-active { opacity: 1; }
+
+/* ── Bulb flicker phases (power-on sequence) ────────────────── */
+.bulb-svg.bulb-flicker-1 .bulb-glass {
+  fill: rgba(200,255,220,0.05);
+  animation: flicker1 0.1s steps(2) 5;
+}
+.bulb-svg.bulb-flicker-2 .bulb-glass {
+  animation: flicker2 0.08s steps(2) 8;
+}
+.bulb-svg.bulb-flicker-2 .bulb-filament,
+.bulb-svg.bulb-flicker-2 .bulb-filament-coil {
+  animation: filamentFlicker 0.1s ease 5;
+}
+
+@keyframes flicker1 {
+  0%   { fill: rgba(200,255,220,0.02); }
+  50%  { fill: rgba(200,255,220,0.10); }
+  100% { fill: rgba(200,255,220,0.02); }
+}
+@keyframes flicker2 {
+  0%   { fill: rgba(200,255,220,0.05); }
+  50%  { fill: rgba(200,255,220,0.20); }
+  100% { fill: rgba(200,255,220,0.08); }
+}
+@keyframes filamentFlicker {
+  0%, 100% { stroke: #2a4058; }
+  50%       { stroke: rgba(255,236,139,0.6); }
+}
+
+/* ── Switch Housing ──────────────────────────────────────────── */
+.switch-housing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.switch-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 2px;
+  color: #4a6b82;
+}
+
+.switch-track {
+  width: 32px;
+  height: 70px;
+  background: linear-gradient(180deg, #0a1520 0%, #0f1e2e 100%);
+  border: 1.5px solid #1a3048;
+  border-radius: 16px;
+  position: relative;
+  cursor: pointer;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  box-shadow: inset 0 2px 8px rgba(0,0,0,0.6);
+}
+
+.switch-track:hover {
+  border-color: rgba(0,255,153,0.3);
+  box-shadow: inset 0 2px 8px rgba(0,0,0,0.6), 0 0 10px rgba(0,255,153,0.1);
+}
+
+/* Track glow when ON */
+.switch-track.track-on {
+  border-color: rgba(0,255,153,0.6);
+  box-shadow: inset 0 2px 8px rgba(0,0,0,0.6), 0 0 20px rgba(0,255,153,0.3);
+}
+
+/* The lever pill */
+.switch-lever {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 26px;
+  background: linear-gradient(180deg, #2a4a60 0%, #1a3045 100%);
+  border: 1px solid #3a6080;
+  border-radius: 6px;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  transition: box-shadow 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.switch-lever:hover { box-shadow: 0 0 10px rgba(0,255,153,0.3); }
+.switch-lever.lever-dragging { cursor: grabbing; }
+
+/* Small grip lines on lever */
+.lever-grip {
+  width: 12px;
+  height: 1px;
+  background: rgba(0,255,153,0.3);
+  border-radius: 1px;
+  box-shadow: 0 3px 0 rgba(0,255,153,0.3), 0 6px 0 rgba(0,255,153,0.3);
+}
+
+.lever-knob {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3a6080;
+  border: 1px solid rgba(0,255,153,0.2);
+}
+
+.switch-hint {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem;
+  color: rgba(0,255,153,0.4);
+  letter-spacing: 1px;
+  text-align: center;
+  margin-top: 4px;
+  animation: blinkText 1.8s infinite;
+}
+
+/* ── Responsive ───────────────────────────────────────────────── */
+@media (max-width: 500px) {
+  .splash-card { padding: 32px 28px; }
+  .splash-title-name { font-size: 2rem; }
+  .switch-assembly { gap: 16px; }
+}
